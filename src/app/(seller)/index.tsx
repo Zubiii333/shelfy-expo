@@ -15,9 +15,9 @@ import {
   Line,
   Text as SvgText,
 } from 'react-native-svg';
-import React from 'react';
+import React, { useCallback } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useAuthStore } from '@/stores/authStore';
@@ -350,10 +350,16 @@ const ch = StyleSheet.create({
 
 // ─── Main screen ──────────────────────────────────────────────────────────────
 export default function SellerDashboard() {
-  const { stats, timeSeries, recentSales, isLoading } = useDashboard();
+  const { stats, timeSeries, recentSales, isLoading, refetch } = useDashboard();
   const { user } = useAuthStore();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+
+  useFocusEffect(
+    useCallback(() => {
+      refetch();
+    }, [refetch])
+  );
 
   const firstName = user?.name?.split(' ')[0] ?? 'Seller';
 

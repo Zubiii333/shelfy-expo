@@ -19,6 +19,7 @@ import { ScannerModal } from '@/features/inventory/components/ScannerModal';
 import { apiClient } from '@/lib/apiClient';
 import { StatusBar } from 'expo-status-bar';
 import { useQuery } from '@tanstack/react-query';
+import { useDebounce } from '@/hooks/useDebounce';
 
 import { T } from '@/lib/theme';
 
@@ -56,15 +57,16 @@ function ManualEntryModal({
   onAdd: (item: InventoryItem) => void;
 }) {
   const [query, setQuery] = useState('');
+  const debouncedQuery = useDebounce(query, 500);
   const inputRef = useRef<TextInput>(null);
 
   const { data: results = [], isFetching } = useQuery({
-    queryKey: ['inventory-search', query],
+    queryKey: ['inventory-search', debouncedQuery],
     queryFn: () =>
       apiClient.get<InventoryItem[]>(
-        `/seller/inventory/search?q=${encodeURIComponent(query)}`
+        `/seller/inventory/search?q=${encodeURIComponent(debouncedQuery)}`
       ),
-    enabled: visible,
+    enabled: visible && debouncedQuery.length > 0,
     staleTime: 10_000,
   });
 

@@ -2,7 +2,8 @@ import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput } from 'r
 import { Link } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { useInventory } from '@/features/inventory/hooks/useInventory';
 import { StatusBar } from 'expo-status-bar';
 import { T } from '@/lib/theme';
@@ -11,6 +12,12 @@ export default function InventoryScreen() {
   const { items, isLoading, error, refetch } = useInventory();
   const insets = useSafeAreaInsets();
   const [search, setSearch] = useState('');
+
+  useFocusEffect(
+    useCallback(() => {
+      refetch();
+    }, [refetch])
+  );
 
   const filtered = items.filter((i) =>
     i.name.toLowerCase().includes(search.toLowerCase())

@@ -58,5 +58,10 @@ export function useDashboard() {
     timeSeries: analytics.data?.timeSeries ?? [],
     recentSales: recentSales.data?.sales ?? [],
     isLoading: stats.isLoading,
+    refetch: () => {
+      stats.refetch();
+      analytics.refetch();
+      recentSales.refetch();
+    },
   };
 }
